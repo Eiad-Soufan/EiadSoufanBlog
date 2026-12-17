@@ -1,50 +1,44 @@
-# Eiad Soufan Portfolio
+# Eiad Soufan — personal site
 
-A multilingual React portfolio for Eiad Soufan, built with Vite and deployed on Netlify.
+Plain HTML, CSS and JavaScript, in five languages, deployed on Netlify from `site/`.
 
-## Language architecture
+- Arabic `/ar/` (right to left), English `/en/`, Bahasa Melayu `/ms/`, French `/fr/`, German `/de/`
+- Each language has Home, About, Approach and Contact: `/ar/`, `/ar/about/`, `/ar/approach/`, `/ar/contact/`
+- The front door `/` is a Netlify Edge function (`netlify/edge-functions/locale.js`): the visitor's saved
+  language (cookie `eiad_locale`, set by the language switcher) wins, then the country, then the browser
+  language, then English.
 
-The complete interface and page content are available in:
+## Layout
 
-- English: `/en/`
-- Arabic: `/ar/` with native RTL layout and Arabic typography
-- Bahasa Melayu: `/ms/`
-- French: `/fr/`
-- German: `/de/`
-
-Each locale has dedicated Home, About, Approach, and Contact URLs. The root URL is a Netlify Edge language gateway: a saved user choice wins, then an unambiguous country match, then `Accept-Language`, with English as the final fallback. Explicit locale URLs are never geo-redirected.
-
-## Development
-
-```bash
-npm install
-npm run dev
+```
+site/                 what Netlify publishes
+  css/site.css        all styles
+  js/site.js          all motion and interaction (no framework, no build step)
+  img/                project previews, logos, link-preview images (og-*.jpg)
+  ar/ en/ ms/ fr/ de/ generated pages, one folder per language
+  _redirects          old domains and old paths, localized 404 pages
+tools/
+  i18n.py             every word on the site, in all five languages
+  build.py            the page templates
+  build_site.py       writes site/<lang>/…: clean addresses, canonical and hreflang links,
+                      Open Graph, structured data, sitemap.xml and the 404 pages
 ```
 
-Quality checks:
+## Changing the site
+
+Edit the copy in `tools/i18n.py` (or a template in `tools/build.py`), then regenerate the pages:
 
 ```bash
-npm run lint
-npm run verify:geo
-npm run verify:seo
+python3 tools/build_site.py
 ```
 
-## Build and indexing policy
-
-Preview and local builds are deliberately `noindex`:
+Styles and scripts in `site/css` and `site/js` are edited directly. Preview locally with:
 
 ```bash
-npm run build
+python3 -m http.server 8000 --directory site
 ```
 
-Only a production build should become indexable:
+and open `http://localhost:8000/ar/`.
 
-```bash
-CONTEXT=production npm run build
-```
-
-Netlify sets `CONTEXT` automatically. The build generates fully rendered HTML for all 20 localized routes, localized 404 documents, canonical and reciprocal `hreflang` links, Open Graph and Twitter metadata, Person/ProfilePage/WebPage/Breadcrumb JSON-LD, and the XML sitemap. Automated verification fails the build if these contracts drift.
-
-## Production checklist
-
-The canonical production origin is `https://eiadsoufan.netlify.app`. Keep the former custom domains and the previous Netlify hostname redirected to this origin. After launch, verify the URL-prefix property in Google Search Console and submit `https://eiadsoufan.netlify.app/sitemap.xml`.
+The canonical address is `https://eiadsoufan.netlify.app`. The former domains and the previous Netlify
+hostname redirect to it (`site/_redirects`).
