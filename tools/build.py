@@ -240,7 +240,8 @@ def home(lang):
                ('arabica-mark.webp', 'Arabica Restaurant', ''), ('alignerr-mark.webp', 'Alignerr', '')]
     g = ''.join(f'<span class="cl"><img{" class=" + chr(34) + c + chr(34) if c else ""} src="../img/{i}" alt="">{n}</span>' for i, n, c in clients)
     en_steps = ['Frame', 'Architect', 'Prove', 'Build', 'Evolve']
-    hv = ''.join(f'<li><small>{e}</small><b>{a}</b><p>{b}</p></li>' for e, (a, b) in zip(en_steps, h['steps']))
+    hv = ''.join(f'<li style="--i:{i}"><span class="cg" data-s="{i}" aria-hidden="true"></span><small>{e}</small><b>{a}</b><p>{b}</p></li>'
+                 for i, (e, (a, b)) in enumerate(zip(en_steps, h['steps'])))
     main = hero(t['name'], h['h1'], h['lead'],
                 f'''<div class="cta hi">{btn(h["b_work"], "#work", True, True)}{btn(h["b_contact"], "contact.html")}</div>
   <div class="meta hi"><span>{t["loc"]}</span><a href="{GH}" {EXT}>GitHub{IEX}</a><a href="{LI}" {EXT}>LinkedIn{IEX}</a><a href="{OR}" {EXT}>ORCID{IEX}</a></div>''', cue=True)
@@ -264,7 +265,7 @@ def home(lang):
 
 <section class="sec tight" id="how"><div class="wrap">
  {sh(*h["how"])}
- <div class="hz"><svg aria-hidden="true"></svg><ol class="hv">{hv}</ol></div>
+ <div class="cry"><ol class="hv">{hv}</ol></div>
  <div class="tz-f"><p>{h["how_more"][0]}</p><a class="tl-link" href="approach.html">{h["how_more"][1]}{IAR}</a></div>
 </div></section>
 
@@ -435,18 +436,27 @@ def about(lang):
     climb = ''.join(f'<div class="stn{" top" if s == 2 else ""}" style="--s:{s}">{"".join(role(j) for j in st)}</div>'
                     for s, st in enumerate((chron[:1], chron[1:2], chron[2:])))
     (s1, b1, p1), (s2, b2, p2), (s3, b3, p3) = a['hl']
-    hl = (f'<a class="card spot rv hl-f" href="{IEEE}" {EXT}><canvas class="steel" data-mode="band" aria-hidden="true"></canvas>'
+    # honours: each wears an emblem engraved in fine lines (drawn by site.js): a guilloche seal, a 97-tick dial, a laurel wreath
+    b2c = b2.replace('97', '<span class="cu" data-to="97">97</span>', 1)
+    hl = (f'<a class="hn hn-seal" href="{IEEE}" {EXT} style="--i:0"><span class="hn-em" data-em="seal" aria-hidden="true"></span>'
           f'<small><span class="lt">{s1}</span></small><b>{b1}</b><p>{p1}</p><span class="go" aria-hidden="true">{IEX}</span></a>'
-          f'<div class="card spot rv" style="--d:.08s"><small>{s2}</small><b class="lt">{b2}</b><p>{p2}</p></div>'
-          f'<div class="card spot rv" style="--d:.16s"><small>{s3}</small><b>{b3}</b><p>{p3}</p></div>')
+          f'<div class="hn hn-dial" style="--i:1"><span class="hn-em" data-em="dial" aria-hidden="true"></span><small>{s2}</small><b class="lt">{b2c}</b><p>{p2}</p></div>'
+          f'<div class="hn hn-laurel" style="--i:2"><span class="hn-em" data-em="laurel" aria-hidden="true"></span><small>{s3}</small><b>{b3}</b><p>{p3}</p></div>')
+    # degrees: one line of study, oldest first; the degree in progress keeps a pulse
     degs = ''
-    for when, title, school, topic in a['degrees']:
-        tp = f'<p>{a["topic"]} <em>{topic}</em></p>' if topic else ''
-        degs += f'<div><small>{when}</small><div><h4>{title}</h4><p>{school}</p>{tp}</div></div>'
+    for k, (when, title, school, topic) in enumerate(a['degrees'][::-1]):
+        tp = f'<p class="tp">{a["topic"]} <em>{topic}</em></p>' if topic else ''
+        cur = ' cur' if k == len(a['degrees']) - 1 else ''
+        yr, _, note = when.partition(' · ')
+        nt = f'<p class="nt">{note}</p>' if note else ''
+        degs += (f'<li class="ac-s{cur}" style="--k:{k}"><span class="ac-y">{yr}</span><i class="ac-n" aria-hidden="true"></i>'
+                 f'<h4>{title}</h4><p class="sc">{school}</p>{nt}{tp}</li>')
+    # publications: the years roll like odometers; a highlighter runs under the title you point at
     pubs = ''
-    for (src, title, sm), yr, href in zip(a['pubs'], PUB_YEARS, PUB_LINKS):
+    for k, ((src, title, sm), yr, href) in enumerate(zip(a['pubs'], PUB_YEARS, PUB_LINKS)):
         smh = f'<span class="sum">{sm}</span>' if sm else ''
-        pubs += f'<li class="pub rv"><a href="{href}" {EXT}><span class="yr">{yr}</span><span><em>{src}</em><b>{title}</b>{smh}</span><span class="go" aria-hidden="true">{IEX}</span></a></li>'
+        pubs += (f'<li class="pub" style="--k:{k}"><a href="{href}" {EXT}><span class="yr num" data-v="{yr}">{yr}</span>'
+                 f'<span><em>{src}</em><b><span class="hlt">{title}</span></b>{smh}</span><span class="go" aria-hidden="true">{IEX}</span></a></li>')
     facts = ''.join(f'<div><small>{k}</small><b>{v}</b></div>' for k, v in a['facts'])
     main = hero(a['kick'], a['h1'], a['lead'], f'<div class="facts3 hi">{facts}</div>', cls='hero ph') + f'''
 
@@ -463,7 +473,7 @@ def about(lang):
 <section class="sec tight" id="research"><div class="wrap">
  {sh(*a["research"])}
  <div class="hl">{hl}</div>
- <div class="deg rv">{degs}</div>
+ <ol class="acad">{degs}</ol>
  <div class="sub">
   {sh(*a["pubs_h"])}
   <ul class="pubs">{pubs}</ul>
@@ -474,21 +484,77 @@ def about(lang):
     return page(lang, 'about', main)
 
 
+
+# ------------------------------------------------------------------ approach: a small story for each principle, from the wrong way to the right one
+# .bf is the "before" (it fades), .af the "after" (it draws in); see the principles block in site.css
+def _pp(d, k=0, cls='d af'):
+    return f'<path class="{cls}" d="{d}" pathLength="1" style="--k:{k}"/>'
+
+
+def _star(x, y, r, cls, k=0, extra=''):
+    return (f'<g transform="translate({x:g} {y:g})"><path class="{cls}" style="--k:{k}{extra}" '
+            f'd="M0 {-r:g}Q{r * .18:g} {-r * .18:g} {r:g} 0Q{r * .18:g} {r * .18:g} 0 {r:g}Q{-r * .18:g} {r * .18:g} {-r:g} 0Q{-r * .18:g} {-r * .18:g} 0 {-r:g}Z"/></g>')
+
+
+def princ_systems():
+    # a screen floats alone and wobbles; a system is built beneath it and it comes to rest on it
+    b = _pp('M36 92H204', 0) + _pp('M50 70V92M96 70V92M144 70V92M190 70V92', 1) + _pp('M50 70H190', 2) + _pp('M120 52V70', 3, 'd a af')
+    b += ''.join(f'<circle class="p af" cx="{x}" cy="70" r="4.5" style="--k:{i + 2}"/>' for i, x in enumerate((50, 96, 144, 190)))
+    b += (f'<g class="scr"><path class="d" d="{_rr(86, 8, 68, 44, 6)}"/><path class="d f2" d="M96 20h30M96 29h48M96 38h38"/>'
+          f'<path class="d a" d="M112 52h16"/></g>')
+    return b
+
+
+def princ_clarity():
+    # a showy tangle with sparkles gives way to three plain steps joined by arrows
+    b = ('<path class="d bf" d="M40 52C64 10 94 92 118 46S164 14 150 60 92 84 110 34 184 30 200 58 150 86 126 64"/>'
+         + _star(56, 20, 6, 'sp bf') + _star(176, 24, 5, 'sp bf', 1) + _star(196, 80, 6, 'sp bf', 2) + _star(70, 84, 4.5, 'sp bf', 3))
+    b += _pp(_rr(16, 36, 46, 28, 7), 0) + _pp(_rr(97, 36, 46, 28, 7), 1) + _pp(_rr(178, 36, 46, 28, 7), 2, 'd a af')
+    b += _pp('M64 50H92M86 45l6 5-6 5', 1) + _pp('M145 50H173M167 45l6 5-6 5', 2)
+    b += _pp('M27 50h24M108 50h24M189 50h24', 3, 'd f2 af')
+    return b
+
+
+def princ_ai():
+    # glitter everywhere becomes one deliberate step in the work
+    pts = ((26, 18), (62, 86), (92, 24), (150, 88), (182, 20), (214, 74), (40, 60), (200, 44), (128, 16))
+    b = ''.join(_star(x, y, 5, 'sp bf', i, f';--dx:{120 - x}px;--dy:{60 - y}px') for i, (x, y) in enumerate(pts))
+    b += _pp('M20 60H220', 0)
+    b += ''.join(f'<circle class="p af" cx="{x}" cy="60" r="5" style="--k:{i + 1}"/>' for i, x in enumerate((30, 75, 165, 210)))
+    b += _star(120, 60, 13, 'st af', 4)
+    return b
+
+
+def princ_ops():
+    # a design on its own; then the loop it lives in: deploy, monitor, recover, and a pulse that keeps going round
+    b = _pp(_rr(92, 31, 56, 38, 6), 0, 'd') + '<path class="d f2" d="M100 43h40M100 51h40M100 59h22"/>'
+    b += _pp('M20 50a100 40 0 1 0 200 0a100 40 0 1 0 -200 0', 0, 'd a af')
+    for i, (x, y, icon) in enumerate(((20, 50, 'M20 55V45M16 49l4-4 4 4'), (120, 10, 'M113 11h3l2-4 3 7 2-3h3'),
+                                      (220, 50, 'M224 47a5 5 0 1 0 1 4M224 43v4h-4'))):
+        b += f'<circle class="p af" cx="{x}" cy="{y}" r="9" style="--k:{i + 2}"/>' + _pp(icon, i + 3, 'd a af')
+    b += '<g transform="translate(120 50)"><g class="ox"><g class="oy"><circle class="pl" r="3"/></g></g></g>'
+    return b
+
+
+PRINC_ART = [princ_systems(), princ_clarity(), princ_ai(), princ_ops()]
+
 # ------------------------------------------------------------------ approach
 def approach(lang):
     t, p = T[lang], T[lang]['approach']
     en_steps = ['Frame', 'Architect', 'Prove', 'Build', 'Evolve']
     steps = ''.join(f'<li class="step"><small class="en">{e}</small><h3 class="verb">{ti}</h3><p>{d}</p><ul>{"".join(f"<li>{x}</li>" for x in ul)}</ul><p class="out"><b>{p["out"]}</b>{o}</p></li>'
                     for e, (ti, d, ul, o) in zip(en_steps, p['steps']))
-    princ = ''.join(f'<article class="vow" style="--i:{i}"><div class="vow-l" aria-hidden="true"><svg viewBox="0 0 240 100" focusable="false">'
-                    f'<path class="vow-p" pathLength="1"/><path class="vow-run" pathLength="1"/></svg></div>'
+    princ = ''.join(f'<article class="vow" style="--i:{i}"><div class="vow-l" aria-hidden="true"><svg viewBox="0 0 240 100" focusable="false">{PRINC_ART[i]}</svg></div>'
                     f'<span class="vow-n">0{i + 1}</span><h4>{ti}</h4><p>{d}</p></article>' for i, (ti, d) in enumerate(p['princ']))
-    rh = ''.join(f'<div class="rv" style="--d:{i * .1:.1f}s"><small>{s}</small><h4>{h}</h4><p>{d}</p></div>' for i, (s, h, d) in enumerate(p['rhythm']))
+    rh = ''.join(f'<div class="gb-s" style="--i:{i}"><i class="gb-n" aria-hidden="true"></i><small>{s}</small><h4>{h}</h4><p>{d}</p></div>'
+                 for i, (s, h, d) in enumerate(p['rhythm']))
+    veil = ('<div class="gb-veil" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><path d="M32 6 56 19v26L32 58 8 45V19Z"/>'
+            '<path d="M8 19l24 13 24-13M32 32v26"/></svg></div>')
     main = hero(p['kick'], p['h1'], p['lead'], f'<p class="loop hi">{p["loop"]}</p>', cls='hero ph') + f'''
 
 <section class="sec" id="steps"><div class="wrap">
  {sh(*p["steps_h"])}
- <div class="flow"><div class="rail" aria-hidden="true"><svg id="thread"></svg></div><ol class="steps">{steps}</ol></div>
+ <div class="flow"><div class="rail" aria-hidden="true"><svg id="thread"></svg></div><ol class="steps">{steps}</ol><div class="xstage" aria-hidden="true"><canvas></canvas><div class="xs-cap"><b class="xs-n">01</b><span class="xs-t"></span></div></div></div>
 </div></section>
 
 <section class="sec tight" id="principles"><div class="wrap">
@@ -498,11 +564,18 @@ def approach(lang):
 
 <section class="sec tight" id="rhythm"><div class="wrap">
  {sh(*p["rhythm_h"])}
- <div class="rh">{rh}</div>
+ <div class="gbox"><svg class="gb-loop" aria-hidden="true" focusable="false"></svg>{rh}{veil}</div>
 </div></section>
 
 {band(p["band"][0], p["band"][1], p["band"][2], btn(p["band"][3], "contact.html", True, True) + btn(t["nav"]["about"], "about.html"))}'''
     return page(lang, 'approach', main)
+
+
+CI = {'mail': '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>', 'wa': '<path d="M20 11.5a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1.3-4A8.5 8.5 0 1 1 20 11.5Z"/><path d="M9 9.2c.4 2 2.6 4.4 5.4 5.4"/>', 'li': '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 10.5V16M8 7.6v.1M12 16v-5.5M12 13a2.5 2.5 0 0 1 5 0v3"/>', 'gh': '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12"/>', 'or': '<circle cx="12" cy="12" r="9"/><path d="M9 10v6M9 7.6v.1M12.5 10v6h1a3 3 0 0 0 0-6Z"/>', 'pin': '<path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.4 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.3"/>'}
+
+
+def ci(k):
+    return f'<span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24">{CI[k]}</svg></span>'
 
 
 # ------------------------------------------------------------------ contact
@@ -516,15 +589,18 @@ def contact(lang):
 
 <section class="sec tight" id="write"><div class="wrap ct">
  <div class="rv">
+  <div class="vc"><div class="vc-card">
+  <div class="vc-top"><svg class="vc-m" viewBox="2 6 72 36" aria-hidden="true">{ES}</svg><div><b>{t["name"]}</b><small>{t["role"]}</small></div></div>
   <ul class="ch">
-   <li><div><small>{c["email"]}</small><a class="lt" href="mailto:{EM}">{EM}</a></div>
+   <li>{ci("mail")}<div><small>{c["email"]}</small><a class="lt" href="mailto:{EM}">{EM}</a></div>
     <button class="btn sm mag" type="button" data-copy="{EM}"><span><svg class="i cp"><use href="#i-cp"/></svg>{ck}<span class="lbl">{c["copy"]}</span></span></button></li>
-   <li><div><small>WhatsApp</small><a class="lt" href="{WA}" {EXT}>+60 18-303 5842</a></div></li>
-   <li><div><small>LinkedIn</small><a href="{LI}" {EXT}>{c["profile"]}</a></div></li>
-   <li><div><small>GitHub</small><a class="lt" href="{GH}" {EXT}>Eiad-Soufan</a></div></li>
-   <li><div><small>ORCID</small><a class="lt" href="{OR}" {EXT}>0009-0000-5069-9954</a></div></li>
+   <li>{ci("wa")}<div><small>WhatsApp</small><a class="lt" href="{WA}" {EXT}>+60 18-303 5842</a></div></li>
+   <li>{ci("li")}<div><small>LinkedIn</small><a href="{LI}" {EXT}>{c["profile"]}</a></div></li>
+   <li>{ci("gh")}<div><small>GitHub</small><a class="lt" href="{GH}" {EXT}>Eiad-Soufan</a></div></li>
+   <li>{ci("or")}<div><small>ORCID</small><a class="lt" href="{OR}" {EXT}>0009-0000-5069-9954</a></div></li>
   </ul>
-  <p class="ct-n"><b>{t["loc"]}</b></p>
+  <p class="ct-n">{ci("pin")}<b>{t["loc"]}</b></p>
+  </div></div>
  </div>
  <form class="cmp rv" id="cmp" novalidate>
   <h3>{c["cmp_h"]}</h3>
