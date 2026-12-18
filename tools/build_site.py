@@ -18,7 +18,7 @@ from i18n import T, LANGS  # noqa: E402
 
 ORIGIN = 'https://eiadsoufan.netlify.app'
 SITE = HERE.parent / 'site'
-UPDATED = '2026-12-17'
+UPDATED = '2026-12-18'
 CODES = [c for c, _, _ in LANGS]
 SLUG = {'home': '', 'about': 'about/', 'approach': 'approach/', 'contact': 'contact/'}
 BUILDERS = {'home': B.home, 'about': B.about, 'approach': B.approach, 'contact': B.contact}

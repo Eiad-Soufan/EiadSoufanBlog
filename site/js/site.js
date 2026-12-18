@@ -154,6 +154,28 @@ $$('.num').forEach(el=>{
  });
 });
 
+/* the numbers: a globe of users and a histogram of data are built here; all four sculptures grow with the count */
+const sts=$('.stats');
+if(sts){
+ const put=(el,vb,par,...ls)=>{if(el)el.innerHTML=ls.map(x=>`<svg viewBox="${vb}" preserveAspectRatio="${par}" focusable="false">${x}</svg>`).join('')};
+ let s=11;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+ let g='',ga='',h='';
+ for(let la=-78;la<=78;la+=12){const L=la*Math.PI/180,n=Math.max(2,Math.round(26*Math.cos(L)));
+  for(let j=0;j<n;j++){const o=-Math.PI/2+(j+.5)*Math.PI/n,z=Math.cos(L)*Math.cos(o),q=rnd();
+   const c=`<circle cx="${(80+66*Math.cos(L)*Math.sin(o)).toFixed(1)}" cy="${(80-66*Math.sin(L)).toFixed(1)}" r="${(.55+1.1*z).toFixed(2)}"${q<.07?' class="l a"':q<.62?' class="l"':''} style="--z:${z.toFixed(2)};--d:${Math.round(150+rnd()*2300)}"/>`;if(q<.07)ga+=c;else g+=c}}
+ const orb='M4 80a76 22 0 1 0 152 0a76 22 0 1 0 -152 0';
+ put($('.sv-u',sts),'0 0 160 160','xMidYMid meet',`<g transform="rotate(-18 80 80)"><path class="orb" d="${orb}"/></g>${g}`,`${ga}`);
+ $('.sv-u',sts)?.insertAdjacentHTML('beforeend','<i class="sat-w"><i class="sat-x"><i class="sat-y"></i></i></i>');
+ for(let k=0;k<46;k++){const v=.52+.26*Math.sin(k*.42)+.15*Math.sin(k*1.27+1)+.07*Math.sin(k*3.3),hh=Math.max(8,v*112);
+  h+=`<rect x="${(2+k*5.2).toFixed(1)}" y="${(130-hh).toFixed(1)}" width="2.4" height="${hh.toFixed(1)}" rx="1.2" style="--k:${k}"/>`}
+ put($('.sv-d',sts),'0 0 244 140','none',`<path class="bl" d="M0 132.5H244"/>${h}`);
+ const svgs=$$('svg',sts),live=on=>{sts.classList.toggle('live',on);svgs.forEach(x=>{try{on?x.unpauseAnimations():x.pauseAnimations()}catch(e){}})};
+ live(false);
+ if(!RM)new IntersectionObserver(es=>live(es[0].isIntersecting)).observe(sts);
+ const io=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;io.disconnect();sts.classList.add('in');$$('.num',sts).forEach(n=>n.classList.add('in'));setTimeout(()=>sts.classList.add('on'),RM?0:2800)},{rootMargin:'0px 0px -8% 0px',threshold:.12});
+ io.observe(sts);
+}
+
 /* reveals */
 const ioR=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ioR.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px',threshold:.12});
 $$('.split,.rv,.num').forEach(e=>ioR.observe(e));
@@ -181,6 +203,32 @@ if(qEl){
   setTimeout(()=>{done=true;qEl.textContent=orig},(.1+(n-1)*.16+1.4)*1000);
  }),{threshold:.45});
  ioQ.observe(qs);
+}
+
+/* capabilities: the bento stands up in a wave and draws itself; drawings live only while on screen; cards lean toward the pointer */
+const bento=$('.bento');
+if(bento){
+ const bxs=$$('.bx',bento),svgs=$$('svg',bento);
+ const open=(b,t)=>{b.classList.add('in');setTimeout(()=>b.classList.add('on'),t)};
+ if(RM)bxs.forEach(b=>open(b,0));
+ else if(matchMedia('(max-width:640px)').matches){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.style.setProperty('--i',0);open(e.target,1900);io.unobserve(e.target)}),{threshold:.22});
+  bxs.forEach(b=>io.observe(b));
+ }else{
+  const io=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;io.disconnect();bxs.forEach((b,i)=>open(b,1900+i*110))},{threshold:.18});
+  io.observe(bento);
+ }
+ const live=on=>{bento.classList.toggle('live',on);svgs.forEach(s=>{try{on?s.unpauseAnimations():s.pauseAnimations()}catch(e){}})};
+ live(false);
+ if(!RM)new IntersectionObserver(es=>live(es[0].isIntersecting),{rootMargin:'60px 0px'}).observe(bento);
+ if(FINE&&!RM)bxs.forEach(b=>{
+  let raf=0,ev=null;
+  b.addEventListener('pointermove',e=>{ev=e;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;
+   const r=b.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width-.5,y=(ev.clientY-r.top)/r.height-.5,k=Math.min(1,420/r.width);
+   b.style.setProperty('--ry',(x*10*k).toFixed(2)+'deg');b.style.setProperty('--rx',(-y*8).toFixed(2)+'deg');
+   b.style.setProperty('--px',(x*2).toFixed(3));b.style.setProperty('--py',(y*2).toFixed(3))})},{passive:true});
+  b.addEventListener('pointerleave',()=>['--rx','--ry','--px','--py'].forEach(p=>b.style.removeProperty(p)));
+ });
 }
 
 /* selected work: upright cards standing in a row, turned on their vertical axis; the one you point at turns to face you */
@@ -253,9 +301,68 @@ function amb(){
  if(c!==R.style.getPropertyValue('--amb'))R.style.setProperty('--amb',c);
 }
 
-/* timeline */
-const tl=$('.tl'),jobs=$$('.job');
-function tlFill(){if(!tl)return;const r=tl.getBoundingClientRect(),m=innerHeight*.62;tl.style.setProperty('--p',clamp((m-r.top)/r.height).toFixed(4));jobs.forEach(j=>j.classList.toggle('on',j.getBoundingClientRect().top<m))}
+/* career: a line climbs the stairs to the present; each station rises as the line reaches it, a flag at the top */
+const climb=$('.climb');
+if(climb){
+ const sv=$('.cl-svg',climb),st=$$('.stn',climb),DUR=2.6,f1=v=>Math.round(v*10)/10;
+ const rp=(pts,r)=>{let d=`M${f1(pts[0][0])} ${f1(pts[0][1])}`;
+  for(let i=1;i<pts.length-1;i++){const[x0,y0]=pts[i-1],[x1,y1]=pts[i],[x2,y2]=pts[i+1],a=Math.hypot(x1-x0,y1-y0),b=Math.hypot(x2-x1,y2-y1);
+   if(Math.abs((x1-x0)*(y2-y1)-(y1-y0)*(x2-x1))<1e-6||a<1||b<1){d+=`L${f1(x1)} ${f1(y1)}`;continue}
+   const k=Math.min(r,a/2,b/2);d+=`L${f1(x1-(x1-x0)/a*k)} ${f1(y1-(y1-y0)/a*k)}Q${f1(x1)} ${f1(y1)} ${f1(x1+(x2-x1)/b*k)} ${f1(y1+(y2-y1)/b*k)}`}
+  const e=pts[pts.length-1];return d+`L${f1(e[0])} ${f1(e[1])}`};
+ const draw=()=>{
+  const c={width:climb.clientWidth},rtl=R.dir==='rtl',dir=rtl?-1:1,vert=innerWidth<=900;
+  // layout positions, not on-screen ones: the stations are still lowered for their entrance when this runs
+  const rs=st.map(s=>({l:s.offsetLeft,r:s.offsetLeft+s.offsetWidth,t:s.offsetTop}));
+  const P=[],at=[];
+  if(vert){const x=rtl?c.width-16:16;rs.forEach((r,i)=>{at.push(P.length);P.push([x,r.t+10])})}
+  else{
+   rs.forEach((r,i)=>{const y=r.t-24,xs=rtl?r.r:r.l,xe=rtl?r.l:r.r;
+    if(i){P.push([P[P.length-1][0],y])}
+    at.push(P.length);P.push([xs,y]);
+    if(i<rs.length-1){const n=rs[i+1];P.push([(xe+(rtl?n.r:n.l))/2,y])}else P.push([xe,y])});
+  }
+  const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
+  const T=L[L.length-1]||1,d=rp(P,14),last=vert?P[P.length-1]:P[P.length-1],top=P[at[at.length-1]];
+  const fl=`M${f1(last[0])} ${f1(last[1])}V${f1(last[1]-34)}l${18*dir} 6l${-18*dir} 6`;
+  sv.innerHTML=`<path class="gh" d="${d}"/><path class="ln" pathLength="1" d="${d}"/><path class="fl" pathLength="1" d="${fl}"/>`+
+   `<circle class="ring" r="6" cx="${f1(top[0])}" cy="${f1(top[1])}"/>`+
+   at.map((k,i)=>`<circle class="cd" r="6" cx="${f1(P[k][0])}" cy="${f1(P[k][1])}" style="--t:${(.15+L[k]/T*DUR).toFixed(2)}s"/>`).join('');
+  st.forEach((s,i)=>s.style.setProperty('--t',Math.max(0,.15+L[at[i]]/T*DUR-.3).toFixed(2)+'s'));
+ };
+ draw();d.fonts&&d.fonts.ready.then(draw);let ct=0;addEventListener('resize',()=>{clearTimeout(ct);ct=setTimeout(draw,150)});
+ if(RM)climb.classList.add('in');
+ else{const io=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;io.disconnect();draw();climb.classList.add('in')},{threshold:.2});io.observe(climb)}
+ new IntersectionObserver(es=>climb.classList.toggle('live',es[0].isIntersecting&&!RM)).observe(climb);
+}
+
+/* principles: each line starts as a tangle and resolves into the shape of its principle; pointing at it tangles it a little again */
+const vw=$('.vows'),vows=$$('.vow');
+if(vw){
+ const N=96,res=pts=>{const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  const T=L[L.length-1],o=[];let j=0;for(let k=0;k<N;k++){const s=T*k/(N-1);while(j<L.length-2&&L[j+1]<s)j++;const f=(s-L[j])/((L[j+1]-L[j])||1);o.push([pts[j][0]+(pts[j+1][0]-pts[j][0])*f,pts[j][1]+(pts[j+1][1]-pts[j][1])*f])}return o};
+ const SH=[
+  [[8,86],[40,86],[40,50],[96,50],[96,22],[144,22],[144,50],[200,50],[200,86],[232,86]],
+  [[8,54],[232,54]],
+  [[8,68],[148,68],[160,20],[172,68],[232,68]],
+  [[8,58],[56,58],[64,48],[72,58],[86,58],[95,20],[105,86],[113,58],[148,58],[156,48],[164,58],[178,58],[187,20],[197,86],[205,58],[232,58]]
+ ].map(res);
+ const tg=sd=>{let s=sd;const r=()=>(s=s*16807%2147483647)/2147483647,a=[r(),r(),r(),r()].map(v=>v*6.3);
+  return Array.from({length:N},(_,k)=>{const t=k/(N-1);return[120+92*Math.sin(t*6.7+a[0])*Math.cos(t*2.1+a[1]),52+33*Math.sin(t*9.3+a[2])*Math.cos(t*2.9+a[3])]})};
+ const ez=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+ vows.forEach((v,i)=>{
+  const ps=$$('path',v),A=tg(7+i*13),B=SH[i%4];let raf=0;
+  const set=e=>{const dd='M'+A.map((p,j)=>{const w=(1-e)*3*Math.sin(j*.7+e*9);return(p[0]+(B[j][0]-p[0])*e).toFixed(1)+' '+(p[1]+(B[j][1]-p[1])*e+w).toFixed(1)}).join('L');ps.forEach(p=>p.setAttribute('d',dd))};
+  v._go=(to,ms,back)=>{cancelAnimationFrame(raf);const t0=performance.now();
+   const f=now=>{const t=Math.min(1,(now-t0)/ms),e=back?1-(1-to)*Math.sin(Math.PI*t):to*ez(t);set(e);if(t<1)raf=requestAnimationFrame(f);else if(!back)v.classList.add('done')};
+   raf=requestAnimationFrame(f)};
+  set(RM?1:0);if(RM)v.classList.add('done');
+  if(FINE&&!RM)v.addEventListener('pointerenter',()=>{if(v.classList.contains('done'))v._go(.45,1100,true)});
+ });
+ if(RM)vw.classList.add('in');
+ else{const io=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;io.disconnect();vw.classList.add('in');vows.forEach((v,i)=>setTimeout(()=>v._go(1,1700),350+i*220))},{threshold:.3});io.observe(vw)}
+ new IntersectionObserver(es=>vw.classList.toggle('live',es[0].isIntersecting&&!RM)).observe(vw);
+}
 
 /* vertical thread (approach page) */
 const rail=$('.rail');
@@ -311,7 +418,7 @@ function upd(){
  hd.classList.toggle('solid',y>30);
  if(Math.abs(y-lastY)>6){hd.classList.toggle('hide',y>lastY&&y>vh*.8&&!R.classList.contains('menu'));lastY=y}
  prog.style.transform=`scaleX(${clamp(y/Math.max(1,R.scrollHeight-vh)).toFixed(4)})`;
- fields.forEach(f=>f());amb();tlFill();
+ fields.forEach(f=>f());amb();
 }
 function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(upd)}}
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);upd();

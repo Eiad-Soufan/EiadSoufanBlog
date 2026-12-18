@@ -202,6 +202,37 @@ def work(lang):
 </div>'''
 
 
+
+# ------------------------------------------------------------------ home: a small sculpture behind each number
+# users (globe of dots) and data (histogram) are drawn by site.js; years and papers are drawn here
+def sv_years():
+    import math
+    rings = ''
+    for i, r in enumerate((13, 24, 35, 46, 57)):
+        pts = []
+        for a in range(0, 361, 10):
+            t = math.radians(a)
+            rr = r + 1.5 * math.sin(3 * t + i) + 1.0 * math.sin(5 * t + 2 * i)
+            pts.append(f'{80 + rr * math.cos(t):.1f} {80 + rr * math.sin(t):.1f}')
+        rings += f'<path class="rg" d="M{"L".join(pts)}Z" pathLength="1" style="--k:{i}"/>'
+    t = math.radians(-38)
+    return (f'<svg viewBox="0 0 160 160" preserveAspectRatio="xMidYMid meet" focusable="false">{rings}'
+            f'</svg><svg viewBox="0 0 160 160" preserveAspectRatio="xMidYMid meet" focusable="false"><g class="rg-o"><circle cx="80" cy="80" r="69"/></g>'
+            f'<circle class="rg-n" cx="{80 + 57 * math.cos(t):.1f}" cy="{80 + 57 * math.sin(t):.1f}" r="3.2"/></svg>')
+
+
+def sv_papers():
+    out = ''
+    for i, ang in enumerate((-15, -5, 5, 15)):
+        top = i == 3
+        out += (f'<g class="pp" style="--k:{i};--r:{ang}deg"><path class="pp-s" d="M46 34h54l14 14v82H46Z"/><path class="pp-c" d="M100 34v14h14"/>'
+                f'<path class="pp-l{" a" if top else ""}" d="M56 54h34"/><path class="pp-l" d="M56 69h48M56 79h48M56 89h38M56 104h48M56 114h28"/></g>')
+    return f'<svg viewBox="0 0 160 160" preserveAspectRatio="xMidYMid meet" focusable="false">{out}</svg>'
+
+
+SV = ['<div class="sv sv-u" aria-hidden="true"></div>', '<div class="sv sv-d" aria-hidden="true"></div>',
+      f'<div class="sv sv-y" aria-hidden="true">{sv_years()}</div>', f'<div class="sv sv-p" aria-hidden="true">{sv_papers()}</div>']
+
 def home(lang):
     t, h = T[lang], T[lang]['home']
     clients = [('ugarix-mark.webp', 'Ugarix', 'wd'), ('mtn-mark.webp', 'MTN Syria', ''), ('homs-mark.webp', h['homs'], ''),
@@ -214,8 +245,8 @@ def home(lang):
                 f'''<div class="cta hi">{btn(h["b_work"], "#work", True, True)}{btn(h["b_contact"], "contact.html")}</div>
   <div class="meta hi"><span>{t["loc"]}</span><a href="{GH}" {EXT}>GitHub{IEX}</a><a href="{LI}" {EXT}>LinkedIn{IEX}</a><a href="{OR}" {EXT}>ORCID{IEX}</a></div>''', cue=True)
     nums = ['500,000+', '2,000,000+', '5+', '4']
-    stats = ''.join(f'<div class="st"><b class="num" data-v="{n}">{n}</b><p>{l}</p></div>' if i < 3 else
-                    f'<div class="st"><b class="num" data-v="{n}">{n}</b><p><a href="about.html#research">{l}</a></p></div>'
+    stats = ''.join(f'<div class="st">{SV[i]}<b class="num" data-v="{n}">{n}</b><p>{l}</p></div>' if i < 3 else
+                    f'<div class="st">{SV[i]}<b class="num" data-v="{n}">{n}</b><p><a href="about.html#research">{l}</a></p></div>'
                     for i, (n, l) in enumerate(zip(nums, h['stats'])))
     main += f'''
 
@@ -252,15 +283,157 @@ PUB_LINKS = [IEEE, 'https://doi.org/10.1016/j.edumed.2023.100797', 'https://doi.
 PUB_YEARS = ['2026', '2023', '2022', '2020']
 
 
+
+# ------------------------------------------------------------------ about: a drawing for each capability
+# Line drawings in the site's hand: every stroke draws itself in (pathLength 1), points pop, packets travel.
+import math as _m
+import random as _r
+
+
+def _p(d, k=0, cls='d'):
+    return f'<path class="{cls}" d="{d}" pathLength="1" style="--k:{k}"/>'
+
+
+def _c(x, y, r, k=0, cls='p'):
+    return f'<circle class="{cls}" cx="{x:g}" cy="{y:g}" r="{r:g}" style="--k:{k}"/>'
+
+
+def _rr(x, y, w, h, r):
+    return (f'M{x + r:g} {y:g}H{x + w - r:g}A{r:g} {r:g} 0 0 1 {x + w:g} {y + r:g}V{y + h - r:g}A{r:g} {r:g} 0 0 1 {x + w - r:g} {y + h:g}'
+            f'H{x + r:g}A{r:g} {r:g} 0 0 1 {x:g} {y + h - r:g}V{y + r:g}A{r:g} {r:g} 0 0 1 {x + r:g} {y:g}Z')
+
+
+def _ring(x, y, r):
+    return f'M{x - r:g} {y:g}A{r:g} {r:g} 0 1 1 {x + r:g} {y:g}A{r:g} {r:g} 0 1 1 {x - r:g} {y:g}Z'
+
+
+def _pk(path, dur, begin=0.0):
+    return (f'<g class="pk"><circle class="pkh" r="7"/><circle class="pkc" r="2.4"/>'
+            f'<animateMotion dur="{dur}s" begin="{begin}s" repeatCount="indefinite" path="{path}"/></g>')
+
+
+def _svg(vb, body):
+    return f'<svg viewBox="{vb}" aria-hidden="true" focusable="false">{body}</svg>'
+
+
+def art_backend():
+    b = ''
+    for j, y in enumerate((36, 92, 148)):
+        b += _p(_rr(52, y, 166, 44, 9), j)
+        b += _p(f'M120 {y + 16}h78M120 {y + 28}h52', j + 1)
+    links = ['M218 58H262q8 0 8 8V194', 'M218 114H246q8 0 8 8V195', 'M218 170H230q8 0 8 8V198']
+    b += ''.join(_p(d, 3 + i, 'd a') for i, d in enumerate(links))
+    b += _p('M226 206a44 12 0 1 1 88 0a44 12 0 1 1 -88 0Z', 5)
+    b += _p('M226 206v58c0 7 19.7 12 44 12s44-5 44-12v-58', 5) + _p('M226 235c0 7 19.7 12 44 12s44-5 44-12', 6)
+    b += _p('M135 192V236', 4, 'd a')
+    b += _p('M135 252L76.9 294.5M135 252V300M135 252L193.1 294.5', 6)
+    for j, y in enumerate((36, 92, 148)):
+        b += _c(70, y + 22, 3.2, j, 'g') + _c(82, y + 22, 3.2, j + 1) + _c(94, y + 22, 3.2, j + 2)
+    b += _c(135, 244, 8, 5, 'p hot')
+    for i, (x, y) in enumerate(((72, 298), (135, 306), (198, 298))):
+        b += _c(x, y, 6, 7 + i)
+    b += _pk(links[0], 3.4) + _pk(links[1], 2.8, -1.1) + _pk(links[2], 2.3, -.4) + _pk('M135 192V244L72 298', 3.2, -1.6)
+    return _svg('0 0 340 330', b)
+
+
+def art_ai():
+    X, N = (40, 130, 220, 310), (3, 5, 5, 2)
+    Y = [[130 + (i - (n - 1) / 2) * 44 for i in range(n)] for n in N]
+    edges = ''.join(f'M{X[l]} {a:g}L{X[l + 1]} {c:g}' for l in range(3) for a in Y[l] for c in Y[l + 1])
+    b = f'<path class="f" d="{edges}"/>'
+    routes = [[(0, 1), (1, 1), (2, 3), (3, 0)], [(0, 2), (1, 3), (2, 1), (3, 1)]]
+    paths = ['M' + 'L'.join(f'{X[l]} {Y[l][i]:g}' for l, i in h) + 'L334 130' for h in routes]
+    b += ''.join(_p(d, 2 + i, 'd a') for i, d in enumerate(paths))
+    hot = {li for h in routes for li in h}
+    for l in range(4):
+        for i, y in enumerate(Y[l]):
+            b += _c(X[l], y, 6.5, l * 2 + i % 2, 'p hot' if (l, i) in hot else 'p')
+    b += _p('M352 112Q354 128 370 130Q354 132 352 148Q350 132 334 130Q350 128 352 112Z', 6, 'd a')
+    b += _pk(paths[0], 2.6) + _pk(paths[1], 3.2, -1.3)
+    return _svg('0 0 380 260', b)
+
+
+def art_web():
+    b = _p(_rr(18, 10, 214, 100, 9), 0) + _p('M18 28H232', 1)
+    b += _p(_rr(32, 40, 92, 9, 4.5), 2, 'd a') + _p('M32 60h118M32 70h96', 3)
+    b += _p(_rr(162, 40, 56, 42, 6), 3) + _p('M166 78l14-14 10 9 8-6 16 11', 4)
+    b += _p(_rr(32, 86, 44, 14, 7), 4, 'd a')
+    b += _p(_rr(250, 6, 66, 108, 13), 2) + _p('M272 14h22', 3)
+    b += _p(_rr(260, 26, 46, 28, 5), 4, 'd a') + _p('M260 64h46M260 73h32M260 98h46', 5)
+    b += _c(30, 19, 2.4, 1) + _c(40, 19, 2.4, 2) + _c(50, 19, 2.4, 3) + _c(204, 50, 3.5, 4)
+    b += '<rect class="caret" x="153" y="56" width="1.6" height="8"/><circle class="rp" cx="283" cy="84" r="10"/>'
+    return _svg('0 0 340 120', b)
+
+
+def art_product():
+    xs = (50, 130, 210, 290)
+    b = _p('M18 56H322', 0)
+    b += '<path class="f dash" d="M290 74C290 110 50 110 50 74"/><path class="f" d="M45 80l5-6 5 6"/>'
+    for i, x in enumerate(xs):
+        b += f'<circle class="lit" cx="{x}" cy="56" r="24" style="--k:{i}"/>'
+    b += '<g class="run"><circle class="pkh" cx="18" cy="56" r="7"/><circle class="pkc" cx="18" cy="56" r="2.4"/></g>'
+    for i, x in enumerate(xs):
+        b += _c(x, 56, 15, i + 1)
+    icons = ['M50 47l8 4.5v9l-8 4.5-8-4.5v-9zM42 51.5l8 4.5 8-4.5M50 56v9', 'M123 56l5 5 9-10',
+             'M210 64V48M203 55l7-7 7 7', 'M279 57h5l3-7 4 13 3-6h7']
+    b += ''.join(_p(d, 2 + i, 'd a' + (' keep' if i == 1 else '')) for i, d in enumerate(icons))
+    return _svg('0 0 340 120', b)
+
+
+def art_lead():
+    road = 'M16 96C66 96 70 40 120 40S172 92 222 92S276 30 322 30'
+    b = f'<path class="f wide" d="{road}"/>' + _p(road, 0, 'd a')
+    b += _p('M322 23V4l15 5-15 5', 5, 'd a')
+    b += ''.join(_p(f'M{x} {y - 7}l7 7-7 7-7-7z', 1 + i, 'p') for i, (x, y) in enumerate(((16, 96), (120, 40), (222, 92), (322, 30))))
+    b += _pk(road, 5.2)
+    return _svg('0 0 340 120', b)
+
+
+def art_research():
+    f = lambda x: 210 - 150 * (1 - _m.exp(-(x - 40) / 95))  # noqa: E731
+    xs = list(range(40, 353, 8))
+    curve = 'M' + 'L'.join(f'{x} {f(x):.1f}' for x in xs)
+    band = ('M' + 'L'.join(f'{x} {f(x) - 16:.1f}' for x in xs) + 'L' + 'L'.join(f'{x} {f(x) + 16:.1f}' for x in reversed(xs)) + 'Z')
+    ticks = ''.join(f'M{x} 222v5' for x in range(92, 353, 52)) + ''.join(f'M35 {y}h5' for y in range(66, 222, 52))
+    b = f'<path class="f" d="{ticks}"/><path class="bd" d="{band}"/>'
+    b += _p('M40 26V222H354', 0) + _p(curve, 2, 'd a')
+    hx = 250
+    hy = round(f(hx), 1)
+    b += f'<path class="f dash" d="M{hx} {hy}V222M{hx} {hy}H40"/>'
+    rnd = _r.Random(7)
+    for i, x in enumerate(range(56, 345, 14)):
+        b += _c(x, round(f(x) + rnd.uniform(-20, 20), 1), 2.6, i % 8, 'p s')
+    b += _p(_ring(hx, hy, 9), 6, 'd a') + _c(hx, hy, 3.4, 7, 'g')
+    b += _pk(curve, 4.6)
+    return _svg('0 0 380 260', b)
+
+
+# visual order of the bento (reading order), and where each one sits
+CAP_ART = [('ai', 1, art_ai(), ' w'), ('be', 0, art_backend(), ''), ('we', 2, art_web(), ''),
+           ('pr', 3, art_product(), ''), ('le', 4, art_lead(), ''), ('rs', 5, art_research(), ' w')]
+
+
+def bento(caps):
+    out = ''
+    for i, (kid, src, svg, w) in enumerate(CAP_ART):
+        ti, p, tg = caps[src]
+        tags = ''.join(f'<li style="--t:{j}">{x}</li>' for j, x in enumerate(tg))
+        out += (f'<article class="bx bx-{kid}{w} spot" style="--i:{i}"><span class="bx-ring" aria-hidden="true"></span>'
+                f'<div class="bx-art">{svg}</div>'
+                f'<div class="bx-tx"><span class="bx-n">0{i + 1}</span><h3>{ti}</h3><p>{p}</p><ul class="tags">{tags}</ul></div></article>')
+    return f'<div class="bento">{out}</div>'
+
+
 def about(lang):
     t, a = T[lang], T[lang]['about']
-    caps = ''.join(f'<div class="card cap spot rv" style="--d:{(i % 3) * .08:.2f}s"><h3>{ti}</h3><p>{p}</p><ul class="tags">{"".join(f"<li>{x}</li>" for x in tg)}</ul></div>'
-                   for i, (ti, p, tg) in enumerate(a['caps']))
-    jobs = ''
-    for when, where, title, org, now, items in a['jobs']:
+    def role(job):
+        when, where, title, org, now, items = job
         nowb = f'<span class="now">{a["now"]}</span>' if now else ''
-        jobs += (f'<div class="job"><div><p class="when">{when}</p><p class="where">{where}</p></div><div><h3>{title}</h3>'
-                 f'<p class="org"><span class="lt">{org}</span>{nowb}</p><ul>{"".join(f"<li>{x}</li>" for x in items)}</ul></div></div>')
+        return (f'<div class="role"><p class="when">{when}</p><p class="where">{where}</p><h3>{title}</h3>'
+                f'<p class="org"><span class="lt">{org}</span>{nowb}</p><ul>{"".join(f"<li>{x}</li>" for x in items)}</ul></div>')
+    chron = a['jobs'][::-1]
+    climb = ''.join(f'<div class="stn{" top" if s == 2 else ""}" style="--s:{s}">{"".join(role(j) for j in st)}</div>'
+                    for s, st in enumerate((chron[:1], chron[1:2], chron[2:])))
     (s1, b1, p1), (s2, b2, p2), (s3, b3, p3) = a['hl']
     hl = (f'<a class="card spot rv hl-f" href="{IEEE}" {EXT}><canvas class="steel" data-mode="band" aria-hidden="true"></canvas>'
           f'<small><span class="lt">{s1}</span></small><b>{b1}</b><p>{p1}</p><span class="go" aria-hidden="true">{IEX}</span></a>'
@@ -279,12 +452,12 @@ def about(lang):
 
 <section class="sec" id="craft"><div class="wrap">
  {sh(*a["craft"])}
- <div class="caps">{caps}</div>
+ {bento(a["caps"])}
 </div></section>
 
 <section class="sec tight" id="journey"><div class="wrap">
  {sh(*a["journey"])}
- <div class="tl"><i class="f" aria-hidden="true"></i>{jobs}</div>
+ <div class="climb"><svg class="cl-svg" aria-hidden="true" focusable="false"></svg>{climb}</div>
 </div></section>
 
 <section class="sec tight" id="research"><div class="wrap">
@@ -307,7 +480,9 @@ def approach(lang):
     en_steps = ['Frame', 'Architect', 'Prove', 'Build', 'Evolve']
     steps = ''.join(f'<li class="step"><small class="en">{e}</small><h3 class="verb">{ti}</h3><p>{d}</p><ul>{"".join(f"<li>{x}</li>" for x in ul)}</ul><p class="out"><b>{p["out"]}</b>{o}</p></li>'
                     for e, (ti, d, ul, o) in zip(en_steps, p['steps']))
-    princ = ''.join(f'<div class="card spot rv" style="--d:{i * .08:.2f}s"><h4>{ti}</h4><p>{d}</p></div>' for i, (ti, d) in enumerate(p['princ']))
+    princ = ''.join(f'<article class="vow" style="--i:{i}"><div class="vow-l" aria-hidden="true"><svg viewBox="0 0 240 100" focusable="false">'
+                    f'<path class="vow-p" pathLength="1"/><path class="vow-run" pathLength="1"/></svg></div>'
+                    f'<span class="vow-n">0{i + 1}</span><h4>{ti}</h4><p>{d}</p></article>' for i, (ti, d) in enumerate(p['princ']))
     rh = ''.join(f'<div class="rv" style="--d:{i * .1:.1f}s"><small>{s}</small><h4>{h}</h4><p>{d}</p></div>' for i, (s, h, d) in enumerate(p['rhythm']))
     main = hero(p['kick'], p['h1'], p['lead'], f'<p class="loop hi">{p["loop"]}</p>', cls='hero ph') + f'''
 
@@ -318,7 +493,7 @@ def approach(lang):
 
 <section class="sec tight" id="principles"><div class="wrap">
  {sh(*p["princ_h"])}
- <div class="grid4">{princ}</div>
+ <div class="vows">{princ}</div>
 </div></section>
 
 <section class="sec tight" id="rhythm"><div class="wrap">
