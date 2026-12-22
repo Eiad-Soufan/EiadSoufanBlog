@@ -156,11 +156,12 @@ def page(lang, key, main, extra_end=''):
 # ------------------------------------------------------------------ home
 PROJ = [
     dict(c='#c9a24a', mark='lawnex-mark.webp', name='LAWNEX', hrefs=['https://lawnex.app/', 'https://play.google.com/store/apps/details?id=com.lawnex.app&amp;hl=en-US', 'https://apps.apple.com/us/app/lawnex/id6771798710'],
-         st=['5,000+', '200,000+'], tags=['Django', 'React', 'Flutter', 'AI / RAG'], url='lawnex.app', img='lawnex-preview.webp', w=768, h=329),
+         st=['15,000+', '200,000+'], tags=['Django', 'React', 'Flutter', 'AI / RAG'], url='lawnex.app', img='lawnex-preview.webp', w=768, h=329),
+    dict(c='#b49557', mark='syrianbar-mark.webp', name='Syrian Bar', hrefs=['https://syrianbar.org.sy/'], st=['50,000+'], tags=['React.js', 'JavaScript', 'CMS'],
+         url='syrianbar.org.sy', img='syrianbar-preview.webp', w=1280, h=662),
     dict(c='#34c29a', mark='ugarix-symbol.webp', name='UGARIX', hrefs=['https://ugarix.net/'], st=[], tags=['React', 'Vite', 'i18n'], url='ugarix.net', custom=True),
     dict(c='#3d63f5', mark='yallah-mark.svg', name='Yallah Baggage', hrefs=[], st=[], tags=['Node.js', 'Vue.js', 'Flutter'], url='Yallah Baggage', img='yallah-preview.webp', w=1280, h=698),
     dict(c='#e2632a', mark='arabica-mark.webp', name='Arabica', hrefs=['https://arabicarestaurant.my/'], st=['~1,000', '10K+'], tags=['Django', 'React'], url='arabicarestaurant.my', img='arabica-preview.webp', w=1280, h=698),
-    dict(c='#2fa552', mark='berkat-mark.webp', name='Berkat', hrefs=['https://dates.madinah.com.my/'], st=['120K+'], tags=['React'], url='dates.madinah.com.my', img='berkat-preview.webp', w=1280, h=698),
 ]
 
 
